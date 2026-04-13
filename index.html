@@ -9,7 +9,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: sans-serif; background: #f5f5f5; color: #222; padding: 24px; }
     h1 { font-size: 22px; font-weight: 500; margin-bottom: 24px; }
-
+ 
     .filters {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -39,7 +39,7 @@
       outline: none;
       border-color: #888;
     }
-
+ 
     .stats {
       display: flex;
       gap: 12px;
@@ -54,7 +54,7 @@
       color: #555;
     }
     .stat-card span { font-size: 18px; font-weight: 500; color: #222; display: block; }
-
+ 
     .table-wrapper { overflow-x: auto; border-radius: 12px; border: 0.5px solid #ddd; background: #fff; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
     thead th {
@@ -76,12 +76,12 @@
     tbody tr:last-child { border-bottom: none; }
     tbody tr:hover { background: #fafafa; }
     tbody td { padding: 10px 14px; }
-
+ 
     .rank { font-weight: 500; color: #888; width: 40px; }
     .rank-1 { color: #c9a227; }
     .rank-2 { color: #888; }
     .rank-3 { color: #a05c2a; }
-
+ 
     .badge {
       display: inline-block;
       padding: 2px 8px;
@@ -91,10 +91,10 @@
     }
     .badge-m { background: #e6f1fb; color: #185fa5; }
     .badge-f { background: #fbeaf0; color: #993556; }
-
+ 
     .score-cell { font-weight: 500; }
     .empty { text-align: center; padding: 48px; color: #aaa; font-size: 14px; }
-
+ 
     .reset-btn {
       padding: 8px 14px;
       border: 0.5px solid #ccc;
@@ -106,7 +106,7 @@
       align-self: flex-end;
     }
     .reset-btn:hover { background: #f0f0f0; }
-
+ 
     @media (max-width: 600px) {
       body { padding: 12px; }
       .filters { grid-template-columns: 1fr 1fr; }
@@ -114,14 +114,14 @@
   </style>
 </head>
 <body>
-
+ 
 <h1>Classement</h1>
-
+ 
 <!-- ⬇️ REMPLACE CETTE URL PAR TON URL CSV GOOGLE SHEETS -->
 <script>
-  const SHEET_CSV_URL = 'COLLE_TON_URL_CSV_ICI';
+  const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSUdOCOsg2q2gah31e6_nJ3iMD0j17jyGPmTjzJM28PgoRbIhFRmkDGHUPKwTgrQ2te9lxjAzTbLYJ7/pub?output=csv';
 </script>
-
+ 
 <div class="filters">
   <div class="filter-group">
     <label>Nom du tir</label>
@@ -147,13 +147,13 @@
     <button class="reset-btn" onclick="resetFilters()">Réinitialiser</button>
   </div>
 </div>
-
+ 
 <div class="stats">
   <div class="stat-card"><span id="stat-total">—</span>Tireurs affichés</div>
   <div class="stat-card"><span id="stat-best">—</span>Meilleur score</div>
   <div class="stat-card"><span id="stat-avg">—</span>Score moyen</div>
 </div>
-
+ 
 <div class="table-wrapper">
   <table>
     <thead>
@@ -177,12 +177,12 @@
     </tbody>
   </table>
 </div>
-
+ 
 <script>
   let allData = [];
   let sortCol = 'Score';
   let sortAsc = false;
-
+ 
   async function loadData() {
     try {
       const response = await fetch(SHEET_CSV_URL);
@@ -196,7 +196,7 @@
         '<tr><td colspan="12" class="empty">Erreur de chargement. Vérifie l\'URL CSV.</td></tr>';
     }
   }
-
+ 
   function populateFilters() {
     const fields = { 'filter-nomtir': 'NomTir', 'filter-sexe': 'Sexe', 'filter-categorie': 'Categorie', 'filter-arme': 'Arme' };
     for (const [id, col] of Object.entries(fields)) {
@@ -211,7 +211,7 @@
     }
     document.getElementById('filter-search').addEventListener('input', renderTable);
   }
-
+ 
   function getFilters() {
     return {
       nomtir: document.getElementById('filter-nomtir').value,
@@ -221,20 +221,20 @@
       search: document.getElementById('filter-search').value.toLowerCase().trim()
     };
   }
-
+ 
   function resetFilters() {
     ['filter-nomtir','filter-sexe','filter-categorie','filter-arme'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('filter-search').value = '';
     renderTable();
   }
-
+ 
   function sortBy(col) {
     if (sortCol === col) sortAsc = !sortAsc;
     else { sortCol = col; sortAsc = col !== 'Score'; }
     document.querySelectorAll('thead th').forEach(th => th.classList.remove('sorted'));
     renderTable();
   }
-
+ 
   function renderTable() {
     const f = getFilters();
     let data = allData.filter(r => {
@@ -248,22 +248,22 @@
       }
       return true;
     });
-
+ 
     data.sort((a, b) => {
       let va = a[sortCol] || '', vb = b[sortCol] || '';
       const numA = parseFloat(va), numB = parseFloat(vb);
       if (!isNaN(numA) && !isNaN(numB)) return sortAsc ? numA - numB : numB - numA;
       return sortAsc ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
     });
-
+ 
     const scores = data.map(r => parseFloat(r.Score)).filter(n => !isNaN(n));
     document.getElementById('stat-total').textContent = data.length;
     document.getElementById('stat-best').textContent = scores.length ? Math.max(...scores) : '—';
     document.getElementById('stat-avg').textContent = scores.length ? (scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1) : '—';
-
+ 
     const tbody = document.getElementById('table-body');
     if (!data.length) { tbody.innerHTML = '<tr><td colspan="12" class="empty">Aucun résultat</td></tr>'; return; }
-
+ 
     tbody.innerHTML = data.map((r, i) => {
       const rank = i + 1;
       const rankClass = rank <= 3 ? `rank-${rank}` : '';
@@ -286,7 +286,7 @@
       </tr>`;
     }).join('');
   }
-
+ 
   loadData();
 </script>
 </body>
